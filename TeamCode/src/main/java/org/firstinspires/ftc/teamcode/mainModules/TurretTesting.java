@@ -9,9 +9,9 @@ public class TurretTesting {
     private DcMotor motor5;
 
     public TurretTesting(HardwareMap hardwareMap) {
-        motor4 = hardwareMap.get(DcMotor.class, "Motor_4_CH");
+        motor4 = hardwareMap.get(DcMotor.class, "Motor_0_EH");
 
-        motor5 = hardwareMap.get(DcMotor.class, "Motor_5_CH");
+        motor5 = hardwareMap.get(DcMotor.class, "Motor_1_EH");
     }
 
     public void spin(double power) {

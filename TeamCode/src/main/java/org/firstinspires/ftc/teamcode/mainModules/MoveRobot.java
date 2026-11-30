@@ -7,13 +7,15 @@ import com.qualcomm.robotcore.hardware.HardwareMap;
 public class MoveRobot {
 
     public enum DriveGear {
-        LOW(0.35),
-        MEDIUM(0.6),
-        HIGH(1.0);
+        LOW(0.35, 0.4),
+        MEDIUM(0.6, 0.5),
+        HIGH(1.0, 0.8);
 
         public final double maxSpeed;
-        DriveGear(double maxSpeed) {
+        public final double turnSpeed;
+        DriveGear(double maxSpeed, double turnSpeed) {
             this.maxSpeed = maxSpeed;
+            this.turnSpeed = turnSpeed;
         }
     }
 
@@ -27,9 +29,19 @@ public class MoveRobot {
         backMotor = hardwareMap.get(DcMotor.class, "Motor_2_CH");
     }
 
-    public void move(double drive, double strafe, DriveGear driveGear) {
-        leftMotor.setPower(drive * driveGear.maxSpeed);
-        rightMotor.setPower(-drive * driveGear.maxSpeed);
-        backMotor.setPower(strafe * driveGear.maxSpeed);
+    public void move(double drive, double strafe, double turning, DriveGear driveGear) {
+        double leftPower = turning * driveGear.turnSpeed + drive * driveGear.maxSpeed;
+        double rightPower = turning * driveGear.turnSpeed - drive * driveGear.maxSpeed;
+        double backPower = turning * driveGear.turnSpeed - strafe * driveGear.maxSpeed;
+        double maxPower = Math.max(
+                Math.abs(backPower),
+                Math.max(Math.abs(leftPower), Math.abs(rightPower))
+        );
+        double max = Math.max(maxPower, 1.0);
+
+        leftMotor.setPower(leftPower / max);
+        rightMotor.setPower(rightPower / max);
+        backMotor.setPower(backPower / max);
     }
+
 }

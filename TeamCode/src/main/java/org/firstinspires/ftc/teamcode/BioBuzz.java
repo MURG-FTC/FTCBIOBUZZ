@@ -47,6 +47,7 @@ public class BioBuzz extends LinearOpMode {
         while (opModeIsActive()) {
             double drive = -gamepad2.left_stick_y;
             double strafe = gamepad2.left_stick_x;
+            double turning = gamepad2.right_stick_x;
 
             if (gamepad2.right_bumper && !LastRightBumper && gear < 3) {
                 gear += 1;
@@ -65,7 +66,7 @@ public class BioBuzz extends LinearOpMode {
                 currentDriveGear = DriveGear.HIGH;
             }
 
-            driveBase.move(drive, strafe, currentDriveGear);
+            driveBase.move(drive, strafe, turning, currentDriveGear);
             boolean currentXPressed = gamepad1.x;
             if (currentXPressed && !LastXPressed) {
                 MotorOn = !MotorOn;
@@ -75,13 +76,14 @@ public class BioBuzz extends LinearOpMode {
             } else {
                 turret.spin(0);
             }
+
             LastRightBumper = gamepad2.right_bumper;
             LastLeftBumper = gamepad2.left_bumper;
             LastXPressed = currentXPressed;
             telemetry.addData("Gear", gear);
             telemetry.update();
         }
-        driveBase.move(0, 0, DriveGear.LOW);
+        driveBase.move(0, 0, 0, DriveGear.LOW);
         turret.spin(0);
     }
 }
