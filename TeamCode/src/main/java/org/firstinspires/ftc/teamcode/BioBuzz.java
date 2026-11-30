@@ -21,6 +21,8 @@ package org.firstinspires.ftc.teamcode; //place where the code is located (EST-k
  */
 import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
+
+import org.firstinspires.ftc.teamcode.mainModules.BallIntake;
 import org.firstinspires.ftc.teamcode.mainModules.TurretTesting;
 import org.firstinspires.ftc.teamcode.mainModules.MoveRobot;
 import static org.firstinspires.ftc.teamcode.mainModules.MoveRobot.DriveGear;
@@ -33,15 +35,21 @@ public class BioBuzz extends LinearOpMode {
     private int gear = 1;
     private MoveRobot driveBase;
     private TurretTesting turret;
-    private boolean MotorOn = false;
+
+    private BallIntake intake;
+    private boolean TurretOn = false;
+    private boolean IntakeOn = false;
 
     private boolean LastXPressed = false;
+    private boolean LastYPressed = false;
 
     @Override
     public void runOpMode() {
 
         turret = new TurretTesting(hardwareMap);
         driveBase = new MoveRobot(hardwareMap);
+        intake = new BallIntake(hardwareMap);
+
         waitForStart();
 
         while (opModeIsActive()) {
@@ -68,22 +76,37 @@ public class BioBuzz extends LinearOpMode {
 
             driveBase.move(drive, strafe, turning, currentDriveGear);
             boolean currentXPressed = gamepad1.x;
+            boolean currentYPressed = gamepad1.y;
+
             if (currentXPressed && !LastXPressed) {
-                MotorOn = !MotorOn;
+                TurretOn = !TurretOn;
             }
-            if (MotorOn) {
+            if (TurretOn) {
                 turret.spin(1.0);
             } else {
                 turret.spin(0);
             }
 
+            if (currentYPressed && !LastYPressed) {
+                IntakeOn = !IntakeOn;
+            }
+            if (IntakeOn) {
+                intake.eat(1.0);
+            } else {
+                intake.eat(0);
+            }
+
+
+
             LastRightBumper = gamepad2.right_bumper;
             LastLeftBumper = gamepad2.left_bumper;
             LastXPressed = currentXPressed;
+            LastYPressed = currentYPressed;
             telemetry.addData("Gear", gear);
             telemetry.update();
         }
         driveBase.move(0, 0, 0, DriveGear.LOW);
         turret.spin(0);
+        intake.eat(0);
     }
 }
