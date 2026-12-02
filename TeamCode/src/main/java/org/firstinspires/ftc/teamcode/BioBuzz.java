@@ -23,6 +23,7 @@ import com.qualcomm.robotcore.eventloop.opmode.LinearOpMode;
 import com.qualcomm.robotcore.eventloop.opmode.TeleOp;
 
 import org.firstinspires.ftc.teamcode.mainModules.BallIntake;
+import org.firstinspires.ftc.teamcode.mainModules.TakeFlower;
 import org.firstinspires.ftc.teamcode.mainModules.TurretTesting;
 import org.firstinspires.ftc.teamcode.mainModules.MoveRobot;
 import static org.firstinspires.ftc.teamcode.mainModules.MoveRobot.DriveGear;
@@ -35,13 +36,17 @@ public class BioBuzz extends LinearOpMode {
     private int gear = 1;
     private MoveRobot driveBase;
     private TurretTesting turret;
+    private TakeFlower take;
 
     private BallIntake intake;
     private boolean TurretOn = false;
     private boolean IntakeOn = false;
+    private boolean takeOn = false;
 
     private boolean LastXPressed = false;
     private boolean LastYPressed = false;
+
+    private boolean LastBPressed = false;
 
     @Override
     public void runOpMode() {
@@ -49,6 +54,7 @@ public class BioBuzz extends LinearOpMode {
         turret = new TurretTesting(hardwareMap);
         driveBase = new MoveRobot(hardwareMap);
         intake = new BallIntake(hardwareMap);
+        take = new TakeFlower(hardwareMap);
 
         waitForStart();
 
@@ -77,11 +83,21 @@ public class BioBuzz extends LinearOpMode {
             driveBase.move(drive, strafe, turning, currentDriveGear);
             boolean currentXPressed = gamepad1.x;
             boolean currentYPressed = gamepad1.y;
+            boolean currentBPressed = gamepad1.b;
+
+            if (currentBPressed && !LastBPressed) {
+                takeOn = !takeOn;
+            }
+            if (takeOn) {
+                take.Kart(1.0);
+            } else {
+                take.Kart(0);
+            }
 
             if (currentXPressed && !LastXPressed) {
                 TurretOn = !TurretOn;
             }
-            if (TurretOn) {
+                if (TurretOn) {
                 turret.spin(1.0);
             } else {
                 turret.spin(0);
@@ -102,11 +118,13 @@ public class BioBuzz extends LinearOpMode {
             LastLeftBumper = gamepad2.left_bumper;
             LastXPressed = currentXPressed;
             LastYPressed = currentYPressed;
+            LastBPressed = currentBPressed;
             telemetry.addData("Gear", gear);
             telemetry.update();
         }
         driveBase.move(0, 0, 0, DriveGear.LOW);
         turret.spin(0);
         intake.eat(0);
+        take.Kart(0);
     }
 }
