@@ -122,7 +122,7 @@ public class BioBuzz extends LinearOpMode {
             telemetry.addData("Gear", gear);
             telemetry.update();
         }
-        driveBase.move(0, 0, 0, DriveGear.LOW);
+        driveBase.stop();
         turret.spin(0);
         intake.eat(0);
         take.Kart(0);

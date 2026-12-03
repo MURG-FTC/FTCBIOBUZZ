@@ -15,8 +15,8 @@ public class TurretTesting {
     }
 
     public void spin(double power) {
-        motor4.setPower(power);
-        motor5.setPower(-power);
+        motor4.setPower(-power);
+        motor5.setPower(power);
     }
 
 }
