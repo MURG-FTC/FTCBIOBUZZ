@@ -138,9 +138,9 @@ public class BioBuzz extends LinearOpMode {
 
             // Runs or stops the ball intake motor
             if (IntakeOn) {
-                intake.eat(1.0);
+                intake.ballsucker(1.0);
             } else {
-                intake.eat(0);
+                intake.ballsucker(0);
             }
 
             // Stores button states for the next control loop
@@ -159,7 +159,7 @@ public class BioBuzz extends LinearOpMode {
         // Stops all motors when the OpMode ends
         driveBase.stop();
         turret.spin(0);
-        intake.eat(0);
+        intake.ballsucker(0);
 
         // Returns the flower mechanism to its default position
         take.Kart(0);

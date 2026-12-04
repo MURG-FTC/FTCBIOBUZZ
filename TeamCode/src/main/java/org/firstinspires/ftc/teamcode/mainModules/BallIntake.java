@@ -14,7 +14,7 @@ public class BallIntake {
     }
 
     // Controls the intake motor speed and direction
-    public void eat(double hungry) {
-        motor3.setPower(hungry);
+    public void ballsucker(double speed) {
+        motor3.setPower(speed);
     }
 }
