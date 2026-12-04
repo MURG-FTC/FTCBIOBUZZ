@@ -153,6 +153,9 @@ public class BioBuzz extends LinearOpMode {
 
             // Displays the current drive gear on the Driver Station
             telemetry.addData("Gear", gear);
+            telemetry.addData("Left Motor Velocity", driveBase.getLeftVelocity());
+            telemetry.addData("Right Motor Velocity", driveBase.getRightVelocity());
+            telemetry.addData("Back Motor Velocity", driveBase.getBackVelocity());
             telemetry.update();
         }
 

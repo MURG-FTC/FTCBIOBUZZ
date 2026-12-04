@@ -1,6 +1,7 @@
 package org.firstinspires.ftc.teamcode.mainModules;
 
 import com.qualcomm.robotcore.hardware.DcMotor;
+import com.qualcomm.robotcore.hardware.DcMotorEx;
 import com.qualcomm.robotcore.hardware.HardwareMap;
 import com.qualcomm.robotcore.util.ElapsedTime;
 
@@ -22,9 +23,9 @@ public class MoveRobot {
     }
 
     // Drivetrain motors
-    private DcMotor leftMotor;
-    private DcMotor rightMotor;
-    private DcMotor backMotor;
+    private DcMotorEx leftMotor;
+    private DcMotorEx rightMotor;
+    private DcMotorEx backMotor;
 
     // Current motor power values
     private double currentLeftPower = 0.0;
@@ -36,15 +37,22 @@ public class MoveRobot {
 
     // Maximum motor power change per second
     private static final double ACCELERATION = 2.5;
+    // Maximum target motor velocity in encoder ticks per second
+    private static final double MAX_VELOCITY = 2000.0;
 
     // Measures time between movement updates
     private final ElapsedTime timer = new ElapsedTime();
 
     // Initializes motors using the robot hardware configuration
     public MoveRobot(HardwareMap hardwareMap) {
-        leftMotor = hardwareMap.get(DcMotor.class, "Motor_0_CH");
-        rightMotor = hardwareMap.get(DcMotor.class, "Motor_1_CH");
-        backMotor = hardwareMap.get(DcMotor.class, "Motor_2_CH");
+        leftMotor = hardwareMap.get(DcMotorEx.class, "Motor_0_CH");
+        rightMotor = hardwareMap.get(DcMotorEx.class, "Motor_1_CH");
+        backMotor = hardwareMap.get(DcMotorEx.class, "Motor_2_CH");
+
+        // Enables encoder-based velocity control
+        leftMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        rightMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
+        backMotor.setMode(DcMotor.RunMode.RUN_USING_ENCODER);
     }
 
     // Controls forward, backward, sideways and rotational movement
@@ -109,9 +117,9 @@ public class MoveRobot {
         );
 
         // Sends the calculated power values to the motors
-        leftMotor.setPower(currentLeftPower);
-        rightMotor.setPower(currentRightPower);
-        backMotor.setPower(currentBackPower);
+        leftMotor.setVelocity(currentLeftPower * MAX_VELOCITY);
+        rightMotor.setVelocity(currentRightPower * MAX_VELOCITY);
+        backMotor.setVelocity(currentBackPower * MAX_VELOCITY);
     }
 
     // Gradually adjusts motor power towards the target value
@@ -138,12 +146,23 @@ public class MoveRobot {
         // Returns the updated motor power
         return currentPower + change;
     }
-
+    // Returns the actual velocity of the left motor in ticks per second
+    public double getLeftVelocity() {
+        return leftMotor.getVelocity();
+    }
+    // Returns the actual velocity of the right motor in ticks per second
+    public double getRightVelocity() {
+        return rightMotor.getVelocity();
+    }
+    // Returns the actual velocity of the back motor in ticks per second
+    public double getBackVelocity() {
+        return backMotor.getVelocity();
+    }
     // Immediately sets all motor powers to zero
     public void stop() {
-        leftMotor.setPower(0);
-        rightMotor.setPower(0);
-        backMotor.setPower(0);
+        leftMotor.setVelocity(0);
+        rightMotor.setVelocity(0);
+        backMotor.setVelocity(0);
 
         // Resets stored motor power values
         currentLeftPower = 0.0;
