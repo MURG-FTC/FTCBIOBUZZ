@@ -37,9 +37,6 @@ public class BioBuzz extends LinearOpMode {
     private boolean LastRightBumper = false;
     private boolean LastLeftBumper = false;
 
-    private boolean LastAPressed = false;
-    private boolean measuringRPM = false;
-
     // Current drive gear (1 = LOW, 2 = MEDIUM, 3 = HIGH)
     private int gear = 1;
 
@@ -109,7 +106,6 @@ public class BioBuzz extends LinearOpMode {
             boolean currentXPressed = gamepad1.x;
             boolean currentYPressed = gamepad1.y;
             boolean currentBPressed = gamepad1.b;
-            boolean currentAPressed = gamepad1.a;
 
             // Toggles the flower mechanism when B is pressed
             if (currentBPressed && !LastBPressed) {
@@ -130,26 +126,11 @@ public class BioBuzz extends LinearOpMode {
 
             // Runs or stops the turret motors
             if (TurretOn) {
-                turret.spin(1.0);
+                turret.spin(5500);
             } else {
                 turret.spin(0);
             }
 
-            // Starts a new RPM measurement
-            if (currentAPressed && !LastAPressed && TurretOn) {
-                turret.resetRPMStats();
-                measuringRPM = true;
-            }
-
-            // Updates RPM statistics while measurement is active
-            if (measuringRPM && TurretOn) {
-                turret.updateRPMStats();
-            }
-
-// Stops measuring when the turret is turned off
-            if (!TurretOn) {
-                measuringRPM = false;
-            }
 
             // Toggles the ball intake when Y is pressed
             if (currentYPressed && !LastYPressed) {
@@ -170,24 +151,26 @@ public class BioBuzz extends LinearOpMode {
             LastXPressed = currentXPressed;
             LastYPressed = currentYPressed;
             LastBPressed = currentBPressed;
-            LastAPressed = currentAPressed;
+
+
+            turret.updateState();
 
             // Displays the current drive gear on the Driver Station
             telemetry.addData("Gear", gear);
             telemetry.addData("Left Motor Velocity", driveBase.getLeftVelocity());
             telemetry.addData("Right Motor Velocity", driveBase.getRightVelocity());
             telemetry.addData("Back Motor Velocity", driveBase.getBackVelocity());
-            telemetry.addData("Motor 4 RPM", turret.getMotor4RPM());
-            telemetry.addData("Motor 5 RPM", turret.getMotor5RPM());
-            telemetry.addData("Average RPM", turret.getAverageRPM());
 
-            if (Double.isFinite(turret.getMinRPM())) {
-                telemetry.addData("Max RPM", turret.getMaxRPM());
-                telemetry.addData("Min RPM", turret.getMinRPM());
-                telemetry.addData("RPM Drop", turret.getRPMDrop());
-            }
+            telemetry.addData("Left Output RPM", turret.getMotor4OutputRPM());
+            telemetry.addData("Right Output RPM", turret.getMotor5OutputRPM());
+            telemetry.addData("Average Output RPM", turret.getAverageOutputRPM());
 
-            telemetry.addData("Measuring RPM", measuringRPM);
+            telemetry.addData("Left RPM Drop", turret.getLastLeftOutputRPMDrop());
+            telemetry.addData("Right RPM Drop", turret.getLastRightOutputRPMDrop());
+
+            telemetry.addData("Recovery Time (ms)", turret.getRecoveryTimeMs());
+            telemetry.addData("Shooter State", turret.getState());
+
             telemetry.update();
         }
 

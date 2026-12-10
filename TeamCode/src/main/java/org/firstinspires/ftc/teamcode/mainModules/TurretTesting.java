@@ -24,8 +24,6 @@ public class TurretTesting {
 
 
     // Stores the highest and lowest measured RPM
-    private double maxRPM = 0.0;
-    private double minRPM = Double.POSITIVE_INFINITY;
 
     private double LeftMaxRPM = 0.0;
     private double LeftMinRPM = Double.POSITIVE_INFINITY;
@@ -38,15 +36,19 @@ public class TurretTesting {
 
     private double lastLeftRPMDrop = 0.0;
     private double lastRightRPMDrop = 0.0;
+
+    private double currentTargetRPM = 0.0;
     // Encoder ticks per motor revolution
     private static final double TICKS_PER_REVOLUTION = 28.0;
 
-    private static final double TARGET_RPM = 4000.0;
+    private static final double TARGET_RPM = 5500.0;
     private static final double REQUIRED_RPM = 3200.0;
 
     private static final double DROP_THRESHOLD_RPM = 200.0;
     private static final double RECOVERY_TOLERANCE_RPM = 100.0;
     private static final double STABLE_TIME_MS = 300.0;
+
+    private static final double GEAR_RATIO = 84.0 / 29.0;
     private final ElapsedTime recoveryTimer = new ElapsedTime();
     private double recoveryTimeMs = 0.0;
 
@@ -57,6 +59,25 @@ public class TurretTesting {
 
     public double getMotor5RPM() {
         return Math.abs(motor5.getVelocity()) * 60 / TICKS_PER_REVOLUTION;
+    }
+
+    public double getMotor4OutputRPM() {
+        return getMotor4RPM() / GEAR_RATIO;
+    }
+    public double getMotor5OutputRPM() {
+        return getMotor5RPM() / GEAR_RATIO;
+    }
+
+    public double getAverageOutputRPM() {
+        return (getMotor4OutputRPM() + getMotor5OutputRPM()) / 2.0;
+    }
+
+    public double getLastLeftOutputRPMDrop() {
+        return lastLeftRPMDrop / GEAR_RATIO;
+    }
+
+    public double getLastRightOutputRPMDrop() {
+        return lastRightRPMDrop / GEAR_RATIO;
     }
 
     public boolean isAtSpeed() {
@@ -71,9 +92,6 @@ public class TurretTesting {
 
     // Resets the recorded RPM statistics
     public void resetRPMStats() {
-        // Average RPM statistics
-        maxRPM = 0.0;
-        minRPM = Double.POSITIVE_INFINITY;
 
         // Left motor statistics
         LeftMaxRPM = 0.0;
@@ -93,6 +111,11 @@ public class TurretTesting {
 
     // Controls the speed and direction of both motors
     public void spin(double rpm) {
+        if (rpm != currentTargetRPM) {
+            stabilityStarted = false;
+            state = ShooterState.SPINNING_UP;
+        }
+        currentTargetRPM = rpm;
         if (rpm > 0 && state == ShooterState.IDLE) {
             state = ShooterState.SPINNING_UP;
         } else if (rpm == 0) {
@@ -131,7 +154,7 @@ public class TurretTesting {
     }
 
     private boolean isStable() {
-        return Math.abs(getMotor4RPM() - TARGET_RPM) <= RECOVERY_TOLERANCE_RPM && Math.abs(getMotor5RPM() - TARGET_RPM) <= RECOVERY_TOLERANCE_RPM;
+        return Math.abs(getMotor4RPM() - currentTargetRPM) <= RECOVERY_TOLERANCE_RPM && Math.abs(getMotor5RPM() - currentTargetRPM) <= RECOVERY_TOLERANCE_RPM;
     }
     public double getLeftRPMDrop() {
         return leftBeforeDropRPM - LeftMinRPM;
@@ -153,6 +176,9 @@ public class TurretTesting {
                     }
 
                     if (stableTimer.milliseconds() >= STABLE_TIME_MS) {
+                        leftBeforeDropRPM = getMotor4RPM();
+                        rightBeforeDropRPM = getMotor5RPM();
+
                         state = ShooterState.READY;
                     }
 
@@ -166,7 +192,7 @@ public class TurretTesting {
                     leftBeforeDropRPM = getMotor4RPM();
                     rightBeforeDropRPM = getMotor5RPM();
                 }
-                if (TARGET_RPM - getMotor4RPM() >= DROP_THRESHOLD_RPM  || TARGET_RPM - getMotor5RPM() >= DROP_THRESHOLD_RPM) {
+                if (currentTargetRPM - getMotor4RPM() >= DROP_THRESHOLD_RPM  || currentTargetRPM - getMotor5RPM() >= DROP_THRESHOLD_RPM) {
                     resetRPMStats();
 
                     LeftMaxRPM = leftBeforeDropRPM;
@@ -192,6 +218,18 @@ public class TurretTesting {
                 }
                 break;
         }
+    }
+    public double getLastLeftRPMDrop() {
+        return lastLeftRPMDrop;
+    }
+    public double getLastRightRPMDrop() {
+        return lastRightRPMDrop;
+    }
+    public double getRecoveryTimeMs() {
+        return recoveryTimeMs;
+    }
+    public ShooterState getState() {
+        return state;
     }
     public void stop() {
         spin(0);
